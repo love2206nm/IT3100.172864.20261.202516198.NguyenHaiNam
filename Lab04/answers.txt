@@ -1,0 +1,62 @@
+======================================================================
+ANSWERS FOR LAB 04 QUESTIONS
+======================================================================
+
+--- Section 5: Constructor Overloading ---
+Question:
+Suppose you write one constructor that builds a DVD from its title, 
+and then another that builds a DVD from its category. Does Java allow this? Why?
+
+Answer:
+Java DOES NOT allow this. 
+Reason:
+In Java, method/constructor overloading is determined solely by the method's 
+signature, which consists of the method/constructor name and the parameter 
+list (the number, types, and sequence of parameter types). 
+Both constructors would have the exact same signature: `DigitalVideoDisc(String)`. 
+Java differentiates constructors by parameter types, not by parameter names. 
+Therefore, having two constructors with the same parameter type list causes 
+a compiler error: "Duplicate method/constructor in type DigitalVideoDisc".
+
+
+--- Section 9: Method Overloading (Varargs vs Array) ---
+Question:
+Compare the varargs version with the array version. Which one do you prefer in this case, and why?
+
+Answer:
+Comparison:
+1. Array parameter `(DigitalVideoDisc[] dvdList)`:
+   - Callers must create and wrap the arguments into an array before calling the method:
+     e.g., `anOrder.addDigitalVideoDisc(new DigitalVideoDisc[] { dvd1, dvd2 });`
+2. Varargs parameter `(DigitalVideoDisc... dvdList)`:
+   - Much more flexible. Callers can pass a comma-separated list of arguments 
+     (e.g., `anOrder.addDigitalVideoDisc(dvd1, dvd2, dvd3);`), pass an already created array, 
+     or even pass zero arguments. Inside the method body, `dvdList` is treated as a standard array.
+
+Preference:
+The varargs version (`DigitalVideoDisc...`) is preferred here because:
+- It makes the client/caller API cleaner, concise, and much easier to use.
+- It covers both use cases (passing multiple items individually or passing an array) 
+  without forcing the caller to write boilerplate array instantiation code.
+
+
+--- Section 10: Passing Arguments to Methods ---
+Question 1:
+After the call swap(jungleDVD, cinderellaDVD), why do the titles of these two objects stay the same?
+
+Answer:
+Java is strictly PASS-BY-VALUE. 
+When objects are passed into a method, what gets copied and passed is the value of the reference (the memory address), not the actual object itself.
+In the `swap(Object o1, Object o2)` method:
+- `o1` and `o2` are local copy variables holding copies of the references of `jungleDVD` and `cinderellaDVD`.
+- The swap logic only swaps the local reference copies `o1` and `o2` inside the method scope.
+- It does not modify what the original variables `jungleDVD` and `cinderellaDVD` in `main()` are pointing to. Once the method finishes, `o1` and `o2` are destroyed, leaving the original references and objects completely unchanged.
+
+Question 2:
+After the call changeTitle(jungleDVD, cinderellaDVD.getTitle()), why is the title of jungleDVD changed?
+
+Answer:
+- The parameter `dvd` is a copy of the reference pointing to the exact same heap memory object as `jungleDVD`.
+- Calling `dvd.setTitle(title)` directly mutates the state (the internal `title` attribute) of that actual object on the heap.
+- The subsequent statement `dvd = new DigitalVideoDisc(oldTitle);` merely points the local variable `dvd` to a brand-new object; it does not reassign or alter `jungleDVD` in `main()`.
+- Because the underlying object in memory was already mutated via `setTitle()`, the change persists after the method exits, and `jungleDVD.getTitle()` reflects the new title ("Cinderella").

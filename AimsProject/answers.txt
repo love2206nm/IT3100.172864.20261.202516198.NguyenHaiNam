@@ -1,0 +1,120 @@
+======================================================================
+ANSWERS FOR LAB 04 QUESTIONS
+======================================================================
+
+--- Section 5: Constructor Overloading ---
+Question:
+Suppose you write one constructor that builds a DVD from its title, 
+and then another that builds a DVD from its category. Does Java allow this? Why?
+
+Answer:
+Java DOES NOT allow this. 
+Reason:
+In Java, method/constructor overloading is determined solely by the method's 
+signature, which consists of the method/constructor name and the parameter 
+list (the number, types, and sequence of parameter types). 
+Both constructors would have the exact same signature: `DigitalVideoDisc(String)`. 
+Java differentiates constructors by parameter types, not by parameter names. 
+Therefore, having two constructors with the same parameter type list causes 
+a compiler error: "Duplicate method/constructor in type DigitalVideoDisc".
+
+
+--- Section 9: Method Overloading (Varargs vs Array) ---
+Question:
+Compare the varargs version with the array version. Which one do you prefer in this case, and why?
+
+Answer:
+Comparison:
+1. Array parameter `(DigitalVideoDisc[] dvdList)`:
+   - Callers must create and wrap the arguments into an array before calling the method:
+     e.g., `anOrder.addDigitalVideoDisc(new DigitalVideoDisc[] { dvd1, dvd2 });`
+2. Varargs parameter `(DigitalVideoDisc... dvdList)`:
+   - Much more flexible. Callers can pass a comma-separated list of arguments 
+     (e.g., `anOrder.addDigitalVideoDisc(dvd1, dvd2, dvd3);`), pass an already created array, 
+     or even pass zero arguments. Inside the method body, `dvdList` is treated as a standard array.
+
+Preference:
+The varargs version (`DigitalVideoDisc...`) is preferred here because:
+- It makes the client/caller API cleaner, concise, and much easier to use.
+- It covers both use cases (passing multiple items individually or passing an array) 
+  without forcing the caller to write boilerplate array instantiation code.
+
+
+--- Section 10: Passing Arguments to Methods ---
+Question 1:
+After the call swap(jungleDVD, cinderellaDVD), why do the titles of these two objects stay the same?
+
+Answer:
+Java is strictly PASS-BY-VALUE. 
+When objects are passed into a method, what gets copied and passed is the value of the reference (the memory address), not the actual object itself.
+In the `swap(Object o1, Object o2)` method:
+- `o1` and `o2` are local copy variables holding copies of the references of `jungleDVD` and `cinderellaDVD`.
+- The swap logic only swaps the local reference copies `o1` and `o2` inside the method scope.
+- It does not modify what the original variables `jungleDVD` and `cinderellaDVD` in `main()` are pointing to. Once the method finishes, `o1` and `o2` are destroyed, leaving the original references and objects completely unchanged.
+
+Question 2:
+After the call changeTitle(jungleDVD, cinderellaDVD.getTitle()), why is the title of jungleDVD changed?
+
+Answer:
+- The parameter `dvd` is a copy of the reference pointing to the exact same heap memory object as `jungleDVD`.
+- Calling `dvd.setTitle(title)` directly mutates the state (the internal `title` attribute) of that actual object on the heap.
+- The subsequent statement `dvd = new DigitalVideoDisc(oldTitle);` merely points the local variable `dvd` to a brand-new object; it does not reassign or alter `jungleDVD` in `main()`.
+- Because the underlying object in memory was already mutated via `setTitle()`, the change persists after the method exits, and `jungleDVD.getTitle()` reflects the new title ("Cinderella").
+======================================================================
+CÂU TRẢ LỜI CHO CÁC CÂU HỎI LAB 05
+======================================================================
+
+--- Mục 4: Phương thức toString() trong DigitalVideoDisc ---
+Câu hỏi:
+Viết phương thức toString() cho lớp DigitalVideoDisc. Kiểu trả về của phương thức này là gì?
+
+Trả lời:
+Kiểu trả về của phương thức 	oString() phải là String (chữ ký: public String toString()), vì nó ghi đè (override) phương thức 	oString() được kế thừa từ lớp java.lang.Object.
+
+
+--- Mục 15: Ghi đè phương thức equals(Object o) ---
+Câu hỏi:
+Nếu đối tượng truyền vào không phải là một instance của Media thì điều gì sẽ xảy ra?
+
+Trả lời:
+Nếu ép kiểu trực tiếp Object o sang Media mà không kiểm tra kiểu trước, chương trình sẽ ném ra ngoại lệ ClassCastException khi chạy (runtime) nếu o không thuộc lớp Media hoặc lớp con của Media (hoặc NullPointerException nếu o là 
+ull khi truy cập thuộc tính).
+Vì vậy, cần kiểm tra if (!(o instanceof Media)) return false; trước khi ép kiểu sang (Media) o.
+
+
+--- Mục 16: Đa hình với phương thức toString() ---
+Câu hỏi:
+Quan sát kết quả khi duyệt qua danh sách List<Media> và gọi m.toString(), giải thích chi tiết.
+
+Trả lời:
+Kết quả quan sát được:
+- Với đối tượng CompactDisc, phương thức CompactDisc.toString() được gọi (in ra thông tin CD gồm nghệ sĩ và tổng độ dài các track).
+- Với đối tượng DigitalVideoDisc, phương thức DigitalVideoDisc.toString() được gọi (in ra thông tin DVD).
+- Với đối tượng Book, phương thức Book.toString() được gọi (in ra thông tin sách kèm danh sách tác giả).
+
+Giải thích:
+Mặc dù biến m có kiểu khai báo (compile-time) là Media, Java sử dụng cơ chế liên kết động (dynamic method dispatch / đa hình lúc chạy). Tại thời điểm chạy, JVM xác định kiểu thực tế của đối tượng mà m đang tham chiếu và gọi đúng phương thức 	oString() đã được ghi đè ở lớp con tương ứng.
+
+
+--- Mục 17: Giao diện Comparable và Comparator ---
+Câu hỏi 1: Lớp nào nên cài đặt (implement) giao diện Comparable?
+Trả lời:
+Lớp Media nên cài đặt Comparable<Media> (public abstract class Media implements Comparable<Media>), để tất cả các loại Media (Book, DigitalVideoDisc, CompactDisc) có thể được so sánh và sắp xếp đồng nhất.
+
+Câu hỏi 2: Trong các lớp đó, nên cài đặt phương thức compareTo() như thế nào để phản ánh thứ tự mong muốn?
+Trả lời:
+Trong Media.compareTo(Media other):
+- Trước tiên so sánh 	itle theo thứ tự bảng chữ cái: int titleCmp = this.getTitle().compareToIgnoreCase(other.getTitle());.
+- Nếu 	itleCmp != 0, trả về 	itleCmp.
+- Nếu trùng 	itle, so sánh cost theo thứ tự giảm dần: eturn Float.compare(other.getCost(), this.getCost());.
+
+Câu hỏi 3: Có thể có hai quy tắc sắp xếp (theo title rồi cost, và theo cost rồi title) nếu dùng Comparable không?
+Trả lời:
+Không. Giao diện Comparable<Media> chỉ cho phép định nghĩa một thứ tự tự nhiên duy nhất thông qua một phương thức compareTo() trong lớp Media. Để hỗ trợ nhiều tiêu chí sắp xếp khác nhau cùng lúc, cần dùng các lớp cài đặt Comparator<Media>.
+
+Câu hỏi 4: Giả sử DVD có quy tắc sắp xếp riêng: theo title, rồi đến length giảm dần, rồi đến cost. Bạn sẽ sửa code thế nào?
+Trả lời:
+Trong lớp DigitalVideoDisc, ghi đè lại compareTo(Media other):
+- Kiểm tra if (other instanceof DigitalVideoDisc) rồi ép kiểu sang DigitalVideoDisc.
+- So sánh 	itle theo bảng chữ cái; nếu bằng nhau thì so sánh length giảm dần (Integer.compare(otherDvd.getLength(), this.getLength())); nếu vẫn bằng thì so sánh cost giảm dần (Float.compare(otherDvd.getCost(), this.getCost())).
+- Nếu other không phải là DigitalVideoDisc, gọi lại super.compareTo(other).
